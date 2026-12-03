@@ -44,8 +44,8 @@ public class SecurityConfig {
                 // --- Contact Us + testimonials (Function 4) ---
                 .requestMatchers(HttpMethod.POST, "/api/contact-messages").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/testimonials/approved").permitAll()
-                // --- public site settings (WhatsApp number) ---
-                .requestMatchers(HttpMethod.GET, "/api/settings/public").permitAll()
+                // --- public site settings (WhatsApp number + currency rates) ---
+                .requestMatchers(HttpMethod.GET, "/api/settings/public", "/api/settings/currencies").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/content/**", "/api/faqs/**", "/api/banners/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/content/**", "/api/faqs/**", "/api/banners/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/content/**", "/api/faqs/**", "/api/banners/**").hasAnyRole("ADMIN", "SUPER_ADMIN")

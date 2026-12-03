@@ -10,7 +10,11 @@ function vEsc(t) {
     d.textContent = t == null ? '' : String(t);
     return d.innerHTML;
 }
-function vMoney(n) { return '$' + Number(n || 0).toLocaleString('en-US'); }
+function vMoney(n) {
+    return typeof tjFormatPrice === 'function'
+        ? tjFormatPrice(n)
+        : ('$' + Number(n || 0).toLocaleString('en-US'));
+}
 function vImages(v) {
     if (v && Array.isArray(v.images) && v.images.length) {
         return v.images.map(i => (i && i.imageUrl ? String(i.imageUrl).trim() : '')).filter(Boolean);
@@ -47,15 +51,22 @@ function vehicleCardHtml(v, showNewTag) {
 }
 
 /* ---------- Home page: New Arrivals ---------- */
+let _newArrivalsCache = [];
+
 async function loadNewArrivals(containerId) {
     const el = document.getElementById(containerId);
     if (!el) return;
+    const render = () => {
+        if (_newArrivalsCache.length) {
+            el.innerHTML = _newArrivalsCache.slice(0, 4).map(vehicleCardHtml).join('');
+        } else {
+            el.innerHTML = '<div class="vehicle-empty">No vehicles available yet.</div>';
+        }
+    };
     const res = await apiFetch('/vehicles/new-arrivals');
-    if (res.ok && Array.isArray(res.data) && res.data.length) {
-        el.innerHTML = res.data.slice(0, 4).map(vehicleCardHtml).join('');
-    } else {
-        el.innerHTML = '<div class="vehicle-empty">No vehicles available yet.</div>';
-    }
+    _newArrivalsCache = (res.ok && Array.isArray(res.data)) ? res.data : [];
+    render();
+    window.addEventListener('tj:currency-change', render);
 }
 
 /* ---------- Inventory (catalogue) page: sidebar filters + sort + infinite scroll ---------- */
@@ -181,6 +192,7 @@ async function initInventory() {
     document.getElementById('f-sort').onchange = invApply;
     ['f-min', 'f-max'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') invApply(); }));
     window.addEventListener('scroll', invFillViewport, { passive: true });
+    window.addEventListener('tj:currency-change', invApply);
 
     invApply();
 }
@@ -215,6 +227,15 @@ const VD_SPECS = [
 ];
 
 const VD = { imgs: [], idx: 0 };
+
+function vdRenderPrice(fobPrice) {
+    const el = document.getElementById('vd-price-box');
+    if (!el) return;
+    const code = typeof getTjCurrency === 'function' ? getTjCurrency() : 'USD';
+    const usd = '$' + Number(fobPrice || 0).toLocaleString('en-US');
+    el.innerHTML = `${vMoney(fobPrice)} <small>FOB</small>`
+        + (code !== 'USD' ? `<div class="vd-price-usd">Base FOB price: ${usd} USD (approx. conversion)</div>` : '');
+}
 
 async function initVehicleDetail() {
     const box = document.getElementById('vd-box');
@@ -288,7 +309,7 @@ async function initVehicleDetail() {
             <div class="vd-side">
                 <div class="vd-head">${vStatusBadge(v.status)}<span class="vd-ref">Ref: ${vEsc(v.refNo || ('TJ' + v.id))}</span></div>
                 <h1 class="vd-title">${vEsc(title)}</h1>
-                <div class="vd-price">${vMoney(v.fobPrice)} <small>FOB</small></div>
+                <div class="vd-price" id="vd-price-box"></div>
 
                 <div class="vd-facts">
                     ${fact('bi-speedometer2', 'Mileage', v.mileage != null ? Number(v.mileage).toLocaleString('en-US') + ' km' : null)}
@@ -329,6 +350,8 @@ async function initVehicleDetail() {
             </div>
         </div>`;
 
+    vdRenderPrice(v.fobPrice);
+    window.addEventListener('tj:currency-change', () => vdRenderPrice(v.fobPrice));
     vdInitSaveButton(Number(v.id));
 }
 

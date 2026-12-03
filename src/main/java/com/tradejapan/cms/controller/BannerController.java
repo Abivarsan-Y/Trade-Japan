@@ -2,8 +2,10 @@ package com.tradejapan.cms.controller;
 
 import com.tradejapan.cms.dto.BannerRequest;
 import com.tradejapan.cms.service.BannerService;
+import com.tradejapan.inventory.service.VehicleImageStorageService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Map;
 
@@ -12,9 +14,16 @@ import java.util.Map;
 public class BannerController {
 
     private final BannerService bannerService;
+    private final VehicleImageStorageService imageStorageService;
 
-    public BannerController(BannerService bannerService) {
+    public BannerController(BannerService bannerService, VehicleImageStorageService imageStorageService) {
         this.bannerService = bannerService;
+        this.imageStorageService = imageStorageService;
+    }
+
+    @PostMapping("/upload")
+    public ResponseEntity<Map<String, String>> uploadBannerImage(@RequestParam("file") MultipartFile file) {
+        return ResponseEntity.ok(Map.of("url", imageStorageService.store(file, "banners")));
     }
 
     @GetMapping

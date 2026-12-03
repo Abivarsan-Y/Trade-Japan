@@ -103,6 +103,20 @@ public class VehicleController {
         vehicleService.delete(id);
     }
 
+    /** Pre-uploads vehicle photos so the Add/Edit Vehicle form can preview and reorder them before saving. */
+    @PostMapping("/admin/vehicles/images/upload")
+    public ResponseEntity<Map<String, List<String>>> uploadDraftImages(
+            @RequestParam("files") org.springframework.web.multipart.MultipartFile[] files) {
+        if (files == null || files.length == 0) {
+            throw new IllegalArgumentException("At least one image file is required");
+        }
+        List<String> urls = new java.util.ArrayList<>();
+        for (org.springframework.web.multipart.MultipartFile file : files) {
+            urls.add(imageStorageService.store(file, "vehicles"));
+        }
+        return ResponseEntity.ok(Map.of("urls", urls));
+    }
+
     @PostMapping("/admin/vehicles/{id}/images")
     public ResponseEntity<Vehicle> uploadImages(@PathVariable Integer id,
                                                  @RequestParam("files") org.springframework.web.multipart.MultipartFile[] files) {

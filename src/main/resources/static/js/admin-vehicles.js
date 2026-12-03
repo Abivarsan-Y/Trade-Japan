@@ -375,22 +375,58 @@ function refreshVehicleImageMeta() {
     const container = document.getElementById('v-image-list');
     if (!container) return;
     const cards = [...container.querySelectorAll('.v-image-card')];
+    const filledCards = cards.filter(c => c.querySelector('.v-image-input').value.trim() !== '');
     let photoIdx = 0;
     cards.forEach((card, idx) => {
         const val = card.querySelector('.v-image-input').value.trim();
         const badge = card.querySelector('.v-image-label');
         const removeBtn = card.querySelector('.v-image-remove');
+        const mainBtn = card.querySelector('.v-image-main-btn');
+        const leftBtn = card.querySelector('.v-image-left');
+        const rightBtn = card.querySelector('.v-image-right');
         const isLastEmpty = idx === cards.length - 1 && val === '';
+
         if (val) {
+            const filledPos = photoIdx;
             photoIdx++;
             badge.innerHTML = photoIdx === 1
                 ? '<span class="v-image-main-badge">Main Photo</span>'
                 : `Photo ${photoIdx}`;
+            if (mainBtn) mainBtn.style.display = filledPos > 0 ? 'inline-flex' : 'none';
+            if (leftBtn) leftBtn.style.display = filledPos > 0 ? 'inline-flex' : 'none';
+            if (rightBtn) rightBtn.style.display = filledPos < filledCards.length - 1 ? 'inline-flex' : 'none';
         } else {
             badge.textContent = cards.length === 1 ? 'Photo 1 (Main)' : 'Next photo URL';
+            if (mainBtn) mainBtn.style.display = 'none';
+            if (leftBtn) leftBtn.style.display = 'none';
+            if (rightBtn) rightBtn.style.display = 'none';
         }
         removeBtn.style.visibility = isLastEmpty ? 'hidden' : 'visible';
     });
+}
+
+function moveVehicleImageCard(card, direction) {
+    const container = document.getElementById('v-image-list');
+    if (!container) return;
+    const filled = [...container.querySelectorAll('.v-image-card')]
+        .filter(c => c.querySelector('.v-image-input').value.trim() !== '');
+    const idx = filled.indexOf(card);
+    if (idx < 0) return;
+    const targetIdx = idx + direction;
+    if (targetIdx < 0 || targetIdx >= filled.length) return;
+    if (direction < 0) {
+        container.insertBefore(card, filled[targetIdx]);
+    } else {
+        container.insertBefore(filled[targetIdx], card);
+    }
+    refreshVehicleImageMeta();
+}
+
+function makeVehicleImageMain(card) {
+    const container = document.getElementById('v-image-list');
+    if (!container || !container.firstElementChild) return;
+    container.insertBefore(card, container.firstElementChild);
+    refreshVehicleImageMeta();
 }
 
 function createVehicleImageCard(url) {
@@ -401,15 +437,24 @@ function createVehicleImageCard(url) {
         <div class="v-image-input-wrap">
             <div class="v-image-meta">
                 <span class="v-image-label"></span>
-                <button type="button" class="v-image-remove" title="Remove photo" aria-label="Remove photo"><i class="bi bi-x-lg"></i></button>
+                <div class="v-image-actions">
+                    <button type="button" class="v-image-ctrl v-image-main-btn" title="Set as main photo" aria-label="Set as main photo"><i class="bi bi-star"></i></button>
+                    <button type="button" class="v-image-ctrl v-image-left" title="Move left" aria-label="Move photo left"><i class="bi bi-chevron-left"></i></button>
+                    <button type="button" class="v-image-ctrl v-image-right" title="Move right" aria-label="Move photo right"><i class="bi bi-chevron-right"></i></button>
+                    <button type="button" class="v-image-remove" title="Remove photo" aria-label="Remove photo"><i class="bi bi-x-lg"></i></button>
+                </div>
             </div>
-            <input type="url" class="form-control form-control-sm v-image-input" placeholder="https://example.com/car.jpg">
+            <input type="text" class="form-control form-control-sm v-image-input" placeholder="https://example.com/car.jpg or upload">
         </div>`;
 
     const input = card.querySelector('.v-image-input');
     const removeBtn = card.querySelector('.v-image-remove');
     input.value = url || '';
     updateVehicleImagePreview(card, input.value);
+
+    card.querySelector('.v-image-main-btn').addEventListener('click', () => makeVehicleImageMain(card));
+    card.querySelector('.v-image-left').addEventListener('click', () => moveVehicleImageCard(card, -1));
+    card.querySelector('.v-image-right').addEventListener('click', () => moveVehicleImageCard(card, 1));
 
     input.addEventListener('input', () => {
         updateVehicleImagePreview(card, input.value);
@@ -434,6 +479,44 @@ function createVehicleImageCard(url) {
     });
 
     return card;
+}
+
+async function uploadVehicleImageFiles(fileInput) {
+    const files = fileInput.files;
+    if (!files || !files.length) return;
+    const btn = document.getElementById('v-upload-btn');
+    const errEl = document.getElementById('vehicleError');
+    if (errEl) errEl.style.display = 'none';
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Uploading...';
+    }
+
+    const form = new FormData();
+    for (const f of files) form.append('files', f);
+
+    const res = await apiFetch('/admin/vehicles/images/upload', { method: 'POST', body: form });
+    fileInput.value = '';
+    if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-cloud-arrow-up"></i> Upload Photos';
+    }
+
+    if (res.ok && res.data && Array.isArray(res.data.urls)) {
+        const container = document.getElementById('v-image-list');
+        if (!container) return;
+        const existing = getVehicleImageUrls();
+        renderVehicleImageInputs([...existing, ...res.data.urls]);
+        showToast(`${res.data.urls.length} photo${res.data.urls.length === 1 ? '' : 's'} uploaded!`);
+    } else if (res.status !== 401 && res.status !== 403) {
+        const msg = tjErr(res, 'Could not upload selected image(s).');
+        if (errEl) {
+            errEl.textContent = msg;
+            errEl.style.display = 'block';
+        } else {
+            showToast(msg, true);
+        }
+    }
 }
 
 function renderVehicleImageInputs(urls) {
