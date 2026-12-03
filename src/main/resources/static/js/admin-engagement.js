@@ -9,9 +9,15 @@ const setText = (id, value) => { const el = document.getElementById(id); if (el)
 
 /* ======================= DASHBOARD ======================= */
 async function loadDashboardStats() {
-    const res = await apiFetch('/admin/dashboard-stats');
-    if (!res.ok || !res.data) return;
-    const s = res.data;
+    try {
+        const res = await apiFetch('/admin/dashboard-stats');
+        if (!res.ok || !res.data) {
+            if (res.status !== 401 && res.status !== 403 && typeof showToast === 'function') {
+                showToast(tjErr(res, 'Could not load dashboard stats. Check server & database.'), true);
+            }
+            return;
+        }
+        const s = res.data;
     setText('st-vehicles', s.totalVehicles);
     setText('st-customers', s.totalCustomers);
     setText('st-open', s.openInquiries);
@@ -31,6 +37,10 @@ async function loadDashboardStats() {
                     <div class="bar-lbl">${label}</div>
                 </div>`;
     }).join('');
+    } catch (err) {
+        console.error('Failed to load dashboard stats:', err);
+        if (typeof showToast === 'function') showToast('Could not reach the server to load dashboard stats.', true);
+    }
 }
 
 /* ======================= TESTIMONIALS ======================= */

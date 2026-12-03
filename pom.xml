@@ -12,11 +12,11 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.tradeflow</groupId>
-    <artifactId>tradeflow</artifactId>
+    <groupId>com.tradejapan</groupId>
+    <artifactId>trade-japan</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>TradeFlow</name>
-    <description>Vehicle Import/Export System — Vehicle Inventory &amp; Catalogue Module</description>
+    <name>Trade-Japan</name>
+    <description>Vehicle Import/Export System — Trade Japan</description>
 
     <properties>
         <java.version>25</java.version>

@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS vehicle_features (
     FOREIGN KEY (feature_id) REFERENCES features(feature_id) ON DELETE CASCADE
     );
 -- ------------------------------------------------------------
--- SECTION 2: part1 (Rahman)
+-- SECTION 2: AUTH & CMS (Rahman)
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS users (
     id                BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -143,7 +143,91 @@ CREATE TABLE IF NOT EXISTS faq_items (
 );
 
 -- ------------------------------------------------------------
--- SECTION 4: part4 - Customer Engagement & Reporting
+-- SECTION 3: INQUIRIES & PURCHASES (Sarthani)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS inquiries (
+    inquiry_id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id             BIGINT NOT NULL,
+    vehicle_id          INT NOT NULL,
+    subject             VARCHAR(150) NOT NULL,
+    message             VARCHAR(2000) NOT NULL,
+    destination_country VARCHAR(100) NOT NULL,
+    status              VARCHAR(30) NOT NULL DEFAULT 'NEW',
+    created_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    admin_last_read_at  DATETIME NULL,
+
+    CONSTRAINT fk_inquiry_user
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_inquiry_vehicle
+        FOREIGN KEY (vehicle_id) REFERENCES vehicles(vehicle_id) ON DELETE CASCADE,
+
+    INDEX idx_inquiry_user (user_id),
+    INDEX idx_inquiry_status (status)
+);
+
+CREATE TABLE IF NOT EXISTS inquiry_replies (
+    reply_id   BIGINT AUTO_INCREMENT PRIMARY KEY,
+    inquiry_id BIGINT NOT NULL,
+    user_id    BIGINT NOT NULL,
+    message    VARCHAR(2000) NOT NULL,
+    from_admin BOOLEAN NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_reply_inquiry
+        FOREIGN KEY (inquiry_id) REFERENCES inquiries(inquiry_id) ON DELETE CASCADE,
+    CONSTRAINT fk_reply_user
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+
+    INDEX idx_reply_inquiry (inquiry_id)
+);
+
+CREATE TABLE IF NOT EXISTS purchases (
+    purchase_id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id             BIGINT NOT NULL,
+    vehicle_id          INT NOT NULL,
+    processed_by        BIGINT NOT NULL,
+    inquiry_id          BIGINT NULL,
+    invoice_no          VARCHAR(100) NULL,
+    invoice_file_url    VARCHAR(500) NULL,
+    total_price         DECIMAL(12,2) NOT NULL,
+    advance_paid        DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    status              VARCHAR(30) NOT NULL DEFAULT 'PENDING',
+    notes               VARCHAR(2000) NULL,
+    destination_country VARCHAR(100) NULL,
+    created_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT uk_purchase_inquiry UNIQUE (inquiry_id),
+    CONSTRAINT fk_purchase_user
+        FOREIGN KEY (user_id) REFERENCES users(id),
+    CONSTRAINT fk_purchase_vehicle
+        FOREIGN KEY (vehicle_id) REFERENCES vehicles(vehicle_id),
+    CONSTRAINT fk_purchase_admin
+        FOREIGN KEY (processed_by) REFERENCES users(id),
+    CONSTRAINT fk_purchase_inquiry
+        FOREIGN KEY (inquiry_id) REFERENCES inquiries(inquiry_id) ON DELETE SET NULL,
+
+    INDEX idx_purchase_user (user_id),
+    INDEX idx_purchase_status (status)
+);
+
+-- ------------------------------------------------------------
+-- SECTION 4: WISHLIST (Saved Vehicles)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS saved_vehicles (
+    user_id    BIGINT NOT NULL,
+    vehicle_id INT NOT NULL,
+    saved_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, vehicle_id),
+
+    CONSTRAINT fk_saved_user
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_saved_vehicle
+        FOREIGN KEY (vehicle_id) REFERENCES vehicles(vehicle_id) ON DELETE CASCADE
+);
+
+-- ------------------------------------------------------------
+-- SECTION 5: CUSTOMER ENGAGEMENT & REPORTING (Aazir)
 -- ------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS contact_messages (
