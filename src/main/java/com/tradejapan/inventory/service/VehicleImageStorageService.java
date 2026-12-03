@@ -10,43 +10,66 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.Set;
 import java.util.UUID;
 
-/** Validates and stores uploaded vehicle images on disk under uploads/vehicles/. */
+/** Validates and stores uploaded images on disk under uploads/<folder>/. */
 @Service
 public class VehicleImageStorageService {
 
     private static final long MAX_IMAGE_SIZE = 5L * 1024L * 1024L;
-    private final Path imageDirectory;
+    private static final Set<String> ALLOWED_FOLDERS = Set.of("vehicles", "banners");
+
+    private final Path uploadRoot;
 
     @Autowired
     public VehicleImageStorageService() {
-        this(Paths.get("uploads", "vehicles"));
+        this(Paths.get("uploads"));
     }
 
-    public VehicleImageStorageService(Path imageDirectory) {
-        this.imageDirectory = imageDirectory.toAbsolutePath().normalize();
+    public VehicleImageStorageService(Path uploadRoot) {
+        this.uploadRoot = uploadRoot.toAbsolutePath().normalize();
         try {
-            Files.createDirectories(this.imageDirectory);
+            Files.createDirectories(this.uploadRoot);
         } catch (IOException ex) {
-            throw new RuntimeException("Could not create vehicle image directory", ex);
+            throw new RuntimeException("Could not create upload directory", ex);
         }
     }
 
-    /** Validates an uploaded image (JPEG, PNG, or WEBP up to 5 MB) and returns its public URL path. */
+    /** Validates and stores a vehicle image, returning its public URL path. */
     public String store(MultipartFile file) {
+        return store(file, "vehicles");
+    }
+
+    /** Validates an uploaded image (JPEG, PNG, or WEBP up to 5 MB) into the chosen upload folder. */
+    public String store(MultipartFile file, String folder) {
+        if (folder == null || !ALLOWED_FOLDERS.contains(folder)) {
+            throw new IllegalArgumentException("Unsupported upload folder");
+        }
         String ext = detectImageExtension(file);
         String filename = UUID.randomUUID() + "." + ext;
-        Path target = imageDirectory.resolve(filename).normalize();
-        if (!target.startsWith(imageDirectory)) {
+
+        // Tests may pass a temp directory directly without subdirectories; create folder if using uploads root.
+        Path folderDir = uploadRoot.resolve(folder).normalize();
+        if (!folderDir.startsWith(uploadRoot)) {
+            throw new IllegalArgumentException("Invalid upload folder path");
+        }
+        try {
+            Files.createDirectories(folderDir);
+        } catch (IOException ex) {
+            throw new RuntimeException("Could not create image folder", ex);
+        }
+
+        Path target = folderDir.resolve(filename).normalize();
+        if (!target.startsWith(folderDir)) {
             throw new IllegalArgumentException("Invalid image target path");
         }
         try (InputStream input = file.getInputStream()) {
             Files.copy(input, target, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException ex) {
-            throw new RuntimeException("Could not save vehicle image", ex);
+            throw new RuntimeException("Could not save image", ex);
         }
-        return "/uploads/vehicles/" + filename;
+        return "/uploads/" + folder + "/" + filename;
     }
 
     private String detectImageExtension(MultipartFile file) {
@@ -54,7 +77,7 @@ public class VehicleImageStorageService {
             throw new IllegalArgumentException("Image file is required");
         }
         if (file.getSize() > MAX_IMAGE_SIZE) {
-            throw new IllegalArgumentException("Vehicle image must be 5 MB or smaller");
+            throw new IllegalArgumentException("Image must be 5 MB or smaller");
         }
         try (InputStream input = file.getInputStream()) {
             byte[] header = input.readNBytes(12);

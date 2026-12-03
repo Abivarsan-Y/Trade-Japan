@@ -303,6 +303,9 @@
             const countrySel = document.getElementById('pref-country');
             countrySel.innerHTML = countryOptionsHtml(u.preferredCountry || '');
             document.getElementById('pref-currency').value = u.preferredCurrency || 'USD';
+            if (typeof setTjCurrency === 'function') {
+                setTjCurrency(u.preferredCurrency || 'USD');
+            }
             document.getElementById('pref-email-notif').checked = u.emailNotifications !== false;
             document.getElementById('pref-wa-notif').checked = u.whatsappNotifications !== false;
 
@@ -379,6 +382,9 @@
             if (res.ok) {
                 setStatusMessage('pref-msg', 'Preferences saved successfully!', true);
                 window._tjProfileCountry = payload.preferredCountry || '';
+                if (typeof setTjCurrency === 'function' && payload.preferredCurrency) {
+                    setTjCurrency(payload.preferredCurrency);
+                }
             } else {
                 setStatusMessage('pref-msg', tjErr(res, 'Could not save preferences.'), false);
             }

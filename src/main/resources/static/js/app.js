@@ -4,6 +4,58 @@
 
 const API_URL = '/api';
 
+/* ---------- Multi-Currency Display Helpers ---------- */
+let TJ_CURRENCIES = {
+    USD: { symbol: '$', rate: 1, label: 'US Dollar' },
+    JPY: { symbol: '¥', rate: 152, label: 'Japanese Yen' },
+    EUR: { symbol: '€', rate: 0.92, label: 'Euro' },
+    GBP: { symbol: '£', rate: 0.79, label: 'British Pound' },
+    AUD: { symbol: 'A$', rate: 1.54, label: 'Australian Dollar' },
+    CAD: { symbol: 'C$', rate: 1.39, label: 'Canadian Dollar' },
+    LKR: { symbol: 'Rs ', rate: 295, label: 'Sri Lankan Rupee' }
+};
+
+function getTjCurrency() {
+    const saved = (localStorage.getItem('tj_currency') || 'USD').toUpperCase();
+    return TJ_CURRENCIES[saved] ? saved : 'USD';
+}
+
+function setTjCurrency(code) {
+    const next = (code || 'USD').toUpperCase();
+    const chosen = TJ_CURRENCIES[next] ? next : 'USD';
+    localStorage.setItem('tj_currency', chosen);
+    window.dispatchEvent(new CustomEvent('tj:currency-change', { detail: { currency: chosen } }));
+}
+
+function tjFormatPrice(usdAmount) {
+    const code = getTjCurrency();
+    const info = TJ_CURRENCIES[code] || TJ_CURRENCIES.USD;
+    const converted = Math.round(Number(usdAmount || 0) * Number(info.rate || 1));
+    return info.symbol + converted.toLocaleString('en-US');
+}
+
+async function initTjCurrency() {
+    try {
+        const res = await apiFetch('/settings/public');
+        if (res.ok && res.data && res.data.currencies) {
+            TJ_CURRENCIES = res.data.currencies;
+        }
+    } catch { /* fallback to defaults */ }
+
+    if (getToken()) {
+        try {
+            const prof = await apiFetch('/profile');
+            if (prof.ok && prof.data && prof.data.preferredCurrency && TJ_CURRENCIES[prof.data.preferredCurrency]) {
+                localStorage.setItem('tj_currency', prof.data.preferredCurrency);
+            }
+        } catch { /* ignore */ }
+    } else {
+        localStorage.removeItem('tj_currency');
+    }
+
+    window.dispatchEvent(new CustomEvent('tj:currency-change', { detail: { currency: getTjCurrency() } }));
+}
+
 /* ---------- Auth Helpers ---------- */
 function getToken()       { return localStorage.getItem('jwt_token'); }
 function setToken(token)  { localStorage.setItem('jwt_token', token); }
@@ -30,6 +82,7 @@ function logout() {
         localStorage.removeItem('jwt_token');
         localStorage.removeItem('user_role');
         localStorage.removeItem('user_name');
+        localStorage.removeItem('tj_currency');
         window.location.href = '/';
     });
 }
@@ -193,7 +246,7 @@ function renderNavbar() {
                 <i class="bi bi-car-front logo-car"></i>
             </a>
             <div class="navbar-icons">
-                                <a href="#" title="Search" onclick="toggleSearch();return false;"><i class="bi bi-search"></i></a>
+                <a href="#" title="Search" onclick="toggleSearch();return false;"><i class="bi bi-search"></i></a>
                 ${isStaff() ? '' : '<a href="/pages/profile.html?tab=wishlist" title="Saved Vehicles"><i class="bi bi-cart3"></i></a>'}
                 ${rightIcons}
             </div>
@@ -387,6 +440,7 @@ function togglePassword(inputId) {
 document.addEventListener('DOMContentLoaded', () => {
     renderNavbar();
     renderFooter();
+    initTjCurrency();
 });
 
 
@@ -738,7 +792,7 @@ async function runSearch(navigateTop = false) {
                   <div class="search-vinfo">
                       <div class="search-hit-title">${_searchEsc(v.make)} ${_searchEsc(v.model)}</div>
                       <div class="search-hit-text">${_searchEsc(meta)}</div>
-                      <div class="search-vprice">$${Number(v.fobPrice || 0).toLocaleString('en-US')}
+                      <div class="search-vprice">${tjFormatPrice(v.fobPrice)}
                           <span class="search-vstatus ${status.toLowerCase()}">${status.charAt(0) + status.slice(1).toLowerCase()}</span></div>
                   </div></a>`;
         }).join('');

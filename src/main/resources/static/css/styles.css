@@ -93,6 +93,7 @@ a:hover { color: var(--tj-maroon); }
 .tj-navbar .navbar-icons button { font-size: clamp(1.2rem, 2vw, 2.15rem); color: var(--tj-navy); background: none; border: none; cursor: pointer; padding: 3px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; transition: color .2s; }
 .tj-navbar .navbar-icons a:hover,
 .tj-navbar .navbar-icons button:hover { color: var(--tj-maroon); }
+.vd-price-usd { font-size: .82rem; font-weight: 500; color: var(--tj-text-muted); margin-top: .2rem; }
 
 /* ---------- Breadcrumbs ---------- */
 .tj-breadcrumb { padding: 1rem 5vw; font-size: 1rem; color: var(--tj-text-muted); background: #c8d6e4; border-bottom: none; }
@@ -931,6 +932,12 @@ body .tj-confirm-overlay .tj-confirm-box { max-width: none !important; padding: 
 .v-image-main-badge { background: var(--tj-navy); color: #fff; font-size: .68rem; font-weight: 700; padding: .1rem .45rem; border-radius: 999px; letter-spacing: .2px; }
 .v-image-remove { border: none; background: transparent; color: var(--tj-text-muted); padding: .15rem .3rem; border-radius: .35rem; cursor: pointer; line-height: 1; font-size: .95rem; flex-shrink: 0; }
 .v-image-remove:hover { color: var(--tj-maroon); background: rgba(179,15,27,.08); }
+.v-image-toolbar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.v-upload-btn { padding: .35rem .85rem; font-size: .85rem; }
+.v-image-actions { display: inline-flex; align-items: center; gap: .15rem; }
+.v-image-ctrl { border: none; background: transparent; color: var(--tj-text-muted); padding: .15rem .28rem; border-radius: .35rem; cursor: pointer; line-height: 1; font-size: .85rem; display: inline-flex; align-items: center; justify-content: center; }
+.v-image-ctrl:hover { color: var(--tj-navy); background: rgba(13,27,42,.08); }
+.v-image-main-btn:hover { color: #c78b00; background: rgba(212,175,55,.16); }
 
 /* ================================================
    CATALOGUE PAGE (sidebar filters), ADMIN VEHICLE SEARCH BAR, TABLE FOOTER

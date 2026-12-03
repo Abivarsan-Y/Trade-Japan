@@ -24,7 +24,7 @@ class VehicleImageStorageServiceTest {
         String pngUrl = service.store(png);
         assertTrue(pngUrl.startsWith("/uploads/vehicles/") && pngUrl.endsWith(".png"));
         String pngFilename = pngUrl.substring("/uploads/vehicles/".length());
-        assertTrue(Files.exists(tempDir.resolve(pngFilename)));
+        assertTrue(Files.exists(tempDir.resolve("vehicles").resolve(pngFilename)));
 
         byte[] jpgBytes = new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0x00, 0x10};
         MockMultipartFile jpg = new MockMultipartFile("files", "car.jpg", "image/jpeg", jpgBytes);
@@ -32,7 +32,14 @@ class VehicleImageStorageServiceTest {
         String jpgUrl = service.store(jpg);
         assertTrue(jpgUrl.startsWith("/uploads/vehicles/") && jpgUrl.endsWith(".jpg"));
         String jpgFilename = jpgUrl.substring("/uploads/vehicles/".length());
-        assertTrue(Files.exists(tempDir.resolve(jpgFilename)));
+        assertTrue(Files.exists(tempDir.resolve("vehicles").resolve(jpgFilename)));
+
+        String bannerUrl = service.store(png, "banners");
+        assertTrue(bannerUrl.startsWith("/uploads/banners/") && bannerUrl.endsWith(".png"));
+        String bannerFilename = bannerUrl.substring("/uploads/banners/".length());
+        assertTrue(Files.exists(tempDir.resolve("banners").resolve(bannerFilename)));
+
+        assertThrows(IllegalArgumentException.class, () -> service.store(png, "../etc"));
     }
 
     @Test

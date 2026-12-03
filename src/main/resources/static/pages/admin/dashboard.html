@@ -121,7 +121,11 @@
                         <div class="col-md-12">
                             <div class="tj-form-group">
                                 <label>Image / Video URL <span class="required">*</span></label>
-                                <input type="text" id="b-img" class="form-control" placeholder="https://...">
+                                <div class="input-group">
+                                    <input type="text" id="b-img" class="form-control" placeholder="https://... or upload an image">
+                                    <input type="file" id="b-img-file" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="uploadBannerImage(this, 'b-img')">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('b-img-file').click()"><i class="bi bi-cloud-arrow-up"></i> Upload Image</button>
+                                </div>
                             </div>
                         </div>
                         <!-- Title -->
@@ -204,7 +208,11 @@
                                     </div>
                                     <div class="col-12">
                                         <label class="form-label">Image / Video URL <span class="required">*</span></label>
-                                        <input type="text" class="form-control" id="editBannerImageUrl" placeholder="https://..." />
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="editBannerImageUrl" placeholder="https://... or upload an image" />
+                                            <input type="file" id="editBannerImageFile" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="uploadBannerImage(this, 'editBannerImageUrl')">
+                                            <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('editBannerImageFile').click()"><i class="bi bi-cloud-arrow-up"></i> Upload Image</button>
+                                        </div>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label">Title <span class="required">*</span></label>
@@ -574,7 +582,15 @@
                                         </select>
                                     </div>
                                     <div class="col-12">
-                                        <label class="form-label">Image URLs <span class="text-muted">(first photo is the main image; entering a URL opens the next box)</span></label>
+                                        <div class="v-image-toolbar">
+                                            <label class="form-label mb-0">Photos <span class="text-muted">(first photo is the main image; upload files or paste URLs)</span></label>
+                                            <div class="v-upload-actions">
+                                                <input type="file" id="v-image-upload" accept="image/jpeg,image/png,image/webp" multiple style="display:none;" onchange="uploadVehicleImageFiles(this)">
+                                                <button type="button" class="btn-tj-outline v-upload-btn" id="v-upload-btn" onclick="document.getElementById('v-image-upload').click()">
+                                                    <i class="bi bi-cloud-arrow-up"></i> Upload Photos
+                                                </button>
+                                            </div>
+                                        </div>
                                         <div id="v-image-list" class="v-image-grid"></div>
                                     </div>
                                     <div class="col-12">
@@ -1231,6 +1247,21 @@
         if (val === 'SMALL1') return 1;
         if (val === 'SMALL2') return 2;
         return null;
+    }
+
+    async function uploadBannerImage(fileInput, targetInputId) {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const form = new FormData();
+        form.append('file', file);
+        const res = await apiFetch('/banners/upload', { method: 'POST', body: form });
+        fileInput.value = '';
+        if (res.ok && res.data && res.data.url) {
+            document.getElementById(targetInputId).value = res.data.url;
+            showToast('Banner image uploaded!');
+        } else {
+            showToast((res.data && res.data.message) || 'Could not upload banner image.', true);
+        }
     }
 
     async function loadBanners() {

@@ -29,6 +29,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Service
 @Transactional
@@ -299,8 +300,21 @@ public class VehicleServiceImpl implements VehicleService {
     @Override
     public Vehicle addImages(Integer id, List<String> imageUrls) {
         Vehicle v = getById(id);
-        for (String url : imageUrls) {
-            VehicleImage vi = new VehicleImage(); vi.setImageUrl(url); vi.setVehicle(v); v.getImages().add(vi);
+        int nextOrder = v.getImages().stream()
+                .map(VehicleImage::getSortOrder)
+                .filter(Objects::nonNull)
+                .max(Integer::compareTo)
+                .orElse(0);
+        boolean hadImages = !v.getImages().isEmpty();
+        for (int i = 0; i < imageUrls.size(); i++) {
+            String url = imageUrls.get(i);
+            if (url == null || url.isBlank()) continue;
+            VehicleImage vi = new VehicleImage();
+            vi.setImageUrl(url.trim());
+            vi.setVehicle(v);
+            vi.setSortOrder(++nextOrder);
+            vi.setIsMain(!hadImages && i == 0);
+            v.getImages().add(vi);
         }
         return vehicleRepository.save(v);
     }
