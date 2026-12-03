@@ -96,6 +96,10 @@ CREATE TABLE IF NOT EXISTS users (
     status            VARCHAR(30)  NOT NULL DEFAULT 'ACTIVE',
     auth_provider     VARCHAR(30)  NOT NULL DEFAULT 'LOCAL',
     google_id         VARCHAR(255) UNIQUE,
+    preferred_country VARCHAR(100) NULL,
+    preferred_currency VARCHAR(10) NOT NULL DEFAULT 'USD',
+    email_notifications BOOLEAN NOT NULL DEFAULT TRUE,
+    whatsapp_notifications BOOLEAN NOT NULL DEFAULT TRUE,
     accepted_terms_at DATETIME NULL,
     created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

@@ -483,6 +483,13 @@ const _SEARCH_PAGES = [
         staffDesc: 'Manage customer purchases and invoices in Admin Panel'
     },
     {
+        title: 'Account Settings & Password',
+        desc: 'Change password, set default shipping country, currency, and notification preferences',
+        url: '/pages/profile.html?tab=settings',
+        tag: 'Account',
+        keywords: 'account settings password preferences currency notifications deactivate'
+    },
+    {
         title: 'Contact Us',
         desc: 'Send a direct message, view phone, email, and Tokyo office details',
         url: '/pages/contact.html',
