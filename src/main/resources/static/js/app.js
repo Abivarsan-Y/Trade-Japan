@@ -252,10 +252,10 @@ function renderFooter() {
                     <div class="logo-text"><span class="trade">TRADE</span> JAPAN</div>
                     <div class="logo-tagline">MAKE EVERY MILES COUNT</div>
                     <div class="footer-social">
-                        <a href="#"><i class="bi bi-facebook"></i></a>
-                        <a href="#"><i class="bi bi-instagram"></i></a>
-                        <a href="#"><i class="bi bi-youtube"></i></a>
-                        <a href="#"><i class="bi bi-linkedin"></i></a>
+                        <a href="#footer" aria-label="Trade Japan on Facebook" title="Facebook (coming soon)" onclick="event.preventDefault()"><i class="bi bi-facebook"></i></a>
+                        <a href="#footer" aria-label="Trade Japan on Instagram" title="Instagram (coming soon)" onclick="event.preventDefault()"><i class="bi bi-instagram"></i></a>
+                        <a href="#footer" aria-label="Trade Japan on YouTube" title="YouTube (coming soon)" onclick="event.preventDefault()"><i class="bi bi-youtube"></i></a>
+                        <a href="#footer" aria-label="Trade Japan on LinkedIn" title="LinkedIn (coming soon)" onclick="event.preventDefault()"><i class="bi bi-linkedin"></i></a>
                     </div>
                 </div>
                 <div>
@@ -284,14 +284,14 @@ function renderFooter() {
                         <li><a href="/pages/inventory.html?make=Honda">Honda</a></li>
                         <li><a href="/pages/inventory.html?make=Nissan">Nissan</a></li>
                         <li><a href="/pages/inventory.html?make=Mazda">Mazda</a></li>
-                        <li><a href="/pages/inventory.html?make=Suzuki">Suzuki</a></li>
+                        <li><a href="/pages/inventory.html?make=Subaru">Subaru</a></li>
                     </ul>
                 </div>
                 <div>
                     <h6>Contact Us</h6>
                     <ul class="footer-contact">
-                        <li><i class="bi bi-telephone-fill"></i> +81 3-1234-5678</li>
-                        <li><i class="bi bi-envelope-fill"></i> info@tradejapan.co.jp</li>
+                        <li><i class="bi bi-telephone-fill"></i> <a href="tel:+81312345678" style="color:inherit;text-decoration:none;">+81 3-1234-5678</a></li>
+                        <li><i class="bi bi-envelope-fill"></i> <a href="mailto:info@tradejapan.co.jp" style="color:inherit;text-decoration:none;">info@tradejapan.co.jp</a></li>
                         <li><i class="bi bi-geo-alt-fill"></i> 1-1-1 Chuo, Tokyo 100-0001 Japan</li>
                     </ul>
                 </div>

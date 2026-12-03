@@ -240,6 +240,13 @@ async function initVehicleDetail() {
     const title = `${v.make} ${v.model} ${v.manufactureYear}`;
     document.getElementById('vd-crumb').textContent = `${v.make} ${v.model} ${v.manufactureYear}`;
     document.title = `${title} - Trade Japan`;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+        metaDesc.setAttribute('content',
+            `${title} (${v.mileage != null ? Number(v.mileage).toLocaleString('en-US') + ' km, ' : ''}${v.transmission || 'Auto'}) - FOB $${Number(v.fobPrice || 0).toLocaleString('en-US')} at Trade Japan.`);
+    }
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute('content', `${title} - Trade Japan`);
 
     const isSold = (v.status || '').toUpperCase() === 'SOLD';
     const waText = `Hello Trade Japan, I am interested in the ${title} (Ref ${v.refNo || ('TJ' + v.id)}).`;

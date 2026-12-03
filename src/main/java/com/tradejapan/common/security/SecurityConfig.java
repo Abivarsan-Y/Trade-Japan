@@ -62,6 +62,13 @@ public class SecurityConfig {
                 .requestMatchers(new AntPathRequestMatcher("/**/*.css")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/**/*.js")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/images/**")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/uploads/**")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/robots.txt")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/sitemap.xml")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/favicon.svg")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/favicon.ico")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/error")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/error/**")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/")).permitAll()
                 .anyRequest().authenticated()
             );

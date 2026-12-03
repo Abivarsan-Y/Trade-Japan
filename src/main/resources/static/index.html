@@ -3,7 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home - Trade Japan</title>
+    <title>Trade Japan - Quality Japanese Used Vehicles Exported Worldwide</title>
+    <meta name="description" content="Browse inspected Japanese used cars, SUVs, and vans from Trade Japan Co., Ltd. Direct auction access, transparent FOB/CIF pricing, and reliable global shipping.">
+    <meta property="og:site_name" content="Trade Japan">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Trade Japan - Quality Japanese Vehicles Exported Worldwide">
+    <meta property="og:description" content="Trusted Japanese car exporter since 2007. Browse new arrivals, send inquiries, and import vehicles worldwide.">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
@@ -327,21 +334,25 @@
                     class="${i === 0 ? 'active' : ''}" aria-label="Slide ${i+1}"></button>
             `).join('') : '';
 
-        slides.innerHTML = banners.map((b, i) => `
+        slides.innerHTML = banners.map((b, i) => {
+            const safeLink = sanitizeUrl(b.linkUrl, '/pages/inventory.html');
+            const isExternal = b.linkType === 'EXTERNAL';
+            return `
                 <div class="carousel-item ${i === 0 ? 'active' : ''}">
-                    <div class="hero-slide" style="background-image:url('${b.imageUrl || ''}');">
+                    <div class="hero-slide" style="background-image:url('${escapeHtml(b.imageUrl || '')}');">
                         <div class="hero-slide-content">
                             <h1>${escapeHtml(b.title || '')}</h1>
                             ${b.subtitle ? `<div class="hero-sub"><span>${escapeHtml(b.subtitle)}</span></div>` : ''}
                         </div>
                         <div class="hero-btn-wrap">
-                            <a href="${b.linkUrl || '#'}"
-                               target="${b.linkType === 'EXTERNAL' ? '_blank' : '_self'}"
+                            <a href="${escapeHtml(safeLink)}"
+                               target="${isExternal ? '_blank' : '_self'}"
+                               ${isExternal ? 'rel="noopener noreferrer"' : ''}
                                class="hero-btn">${escapeHtml(b.buttonText || 'Details')} <i class="bi bi-arrow-right"></i></a>
                         </div>
                     </div>
-                </div>
-            `).join('');
+                </div>`;
+        }).join('');
 
         toggleCarouselControls(heroEl, multi);
         if (multi) {
@@ -379,19 +390,23 @@
                     class="${i === 0 ? 'active' : ''}" aria-label="Slide ${i+1}"></button>
             `).join('') : '';
 
-        const slideHtml = banners.map((b, i) => `
+        const slideHtml = banners.map((b, i) => {
+            const safeLink = sanitizeUrl(b.linkUrl, '/pages/inventory.html');
+            const isExternal = b.linkType === 'EXTERNAL';
+            return `
                 <div class="carousel-item ${i === 0 ? 'active' : ''}">
-                    <div class="promo-slide" style="background-image:url('${b.imageUrl || ''}');">
+                    <div class="promo-slide" style="background-image:url('${escapeHtml(b.imageUrl || '')}');">
                         <div class="promo-slide-content">
                             <h3>${escapeHtml(b.title || '')}</h3>
                             ${b.subtitle ? `<p>${escapeHtml(b.subtitle)}</p>` : ''}
-                            <a href="${b.linkUrl || '#'}"
-                               target="${b.linkType === 'EXTERNAL' ? '_blank' : '_self'}"
+                            <a href="${escapeHtml(safeLink)}"
+                               target="${isExternal ? '_blank' : '_self'}"
+                               ${isExternal ? 'rel="noopener noreferrer"' : ''}
                                class="promo-btn">${escapeHtml(b.buttonText || 'Details')} <i class="bi bi-arrow-right"></i></a>
                         </div>
                     </div>
-                </div>
-            `).join('');
+                </div>`;
+        }).join('');
 
         container.innerHTML = `
                 <div class="small-carousel-wrap">
@@ -412,6 +427,15 @@
         if (multi) {
             new bootstrap.Carousel(smallEl, { interval: 2500, ride: 'carousel', touch: true }).cycle();
         }
+    }
+
+    function sanitizeUrl(url, fallback) {
+        const clean = (url || '').trim();
+        if (!clean) return fallback;
+        if (clean.startsWith('/') || clean.startsWith('https://') || clean.startsWith('http://')) {
+            return clean;
+        }
+        return fallback;
     }
 
     function escapeHtml(text) {
