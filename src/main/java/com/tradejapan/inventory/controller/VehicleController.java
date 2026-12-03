@@ -3,6 +3,7 @@ package com.tradejapan.inventory.controller;
 import com.tradejapan.inventory.dto.StatusUpdateRequest;
 import com.tradejapan.inventory.model.Feature;
 import com.tradejapan.inventory.model.Vehicle;
+import com.tradejapan.inventory.service.VehicleImageStorageService;
 import com.tradejapan.inventory.service.VehicleService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.PageRequest;
@@ -18,9 +19,12 @@ import java.util.Map;
 public class VehicleController {
 
     private final VehicleService vehicleService;
+    private final VehicleImageStorageService imageStorageService;
 
-    public VehicleController(VehicleService vehicleService) {
+    public VehicleController(VehicleService vehicleService,
+                             VehicleImageStorageService imageStorageService) {
         this.vehicleService = vehicleService;
+        this.imageStorageService = imageStorageService;
     }
 
     // ── Public Endpoints ─────────────────────────────────────
@@ -102,9 +106,12 @@ public class VehicleController {
     @PostMapping("/admin/vehicles/{id}/images")
     public ResponseEntity<Vehicle> uploadImages(@PathVariable Integer id,
                                                  @RequestParam("files") org.springframework.web.multipart.MultipartFile[] files) {
+        if (files == null || files.length == 0) {
+            throw new IllegalArgumentException("At least one image file is required");
+        }
         List<String> urls = new java.util.ArrayList<>();
-        for (int i = 0; i < files.length; i++) {
-            urls.add("https://picsum.photos/id/" + (100 + i) + "/800/500");
+        for (org.springframework.web.multipart.MultipartFile file : files) {
+            urls.add(imageStorageService.store(file));
         }
         return ResponseEntity.ok(vehicleService.addImages(id, urls));
     }

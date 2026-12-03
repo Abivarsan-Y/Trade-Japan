@@ -29,6 +29,7 @@ local.properties
 
 # Application Private Data
 private-invoices/
+uploads/
 data/
 
 # Maven Wrapper
