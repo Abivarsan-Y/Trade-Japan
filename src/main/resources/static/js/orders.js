@@ -85,7 +85,7 @@ function openInquiryModal(btn) {
             </div>
             <div class="tj-form-group" style="text-align:left;">
                 <label>Destination Country <span class="required">*</span></label>
-                <select id="inq-country" class="tj-select">${countryOptionsHtml()}</select>
+                <select id="inq-country" class="tj-select">${countryOptionsHtml(window._tjProfileCountry || '')}</select>
             </div>
             <div class="tj-form-group" style="text-align:left;">
                 <label>Message <span class="required">*</span></label>
@@ -99,7 +99,18 @@ function openInquiryModal(btn) {
             </div>
         </div>`;
     document.body.appendChild(overlay);
-    document.getElementById('inq-country').focus();
+    const countrySelect = document.getElementById('inq-country');
+    countrySelect.focus();
+    if (window._tjProfileCountry === undefined) {
+        apiFetch('/profile').then(pRes => {
+            if (pRes.ok && pRes.data) {
+                window._tjProfileCountry = pRes.data.preferredCountry || '';
+                if (window._tjProfileCountry && !countrySelect.value) {
+                    countrySelect.value = window._tjProfileCountry;
+                }
+            }
+        });
+    }
 
     document.getElementById('inq-cancel').onclick = () => overlay.remove();
     document.getElementById('inq-send').onclick = async () => {

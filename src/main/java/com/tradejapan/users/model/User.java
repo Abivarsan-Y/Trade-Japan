@@ -1,8 +1,9 @@
 package com.tradejapan.users.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
-import com.fasterxml.jackson.annotation.JsonProperty;
 
 @Entity
 @Table(name = "users")
@@ -39,8 +40,21 @@ public class User {
     @Column(name = "auth_provider", nullable = false)
     private AuthProvider authProvider = AuthProvider.LOCAL;
 
+    @JsonIgnore
     @Column(name = "google_id", unique = true)
     private String googleId;
+
+    @Column(name = "preferred_country", length = 100)
+    private String preferredCountry;
+
+    @Column(name = "preferred_currency", nullable = false, length = 10)
+    private String preferredCurrency = "USD";
+
+    @Column(name = "email_notifications", nullable = false)
+    private boolean emailNotifications = true;
+
+    @Column(name = "whatsapp_notifications", nullable = false)
+    private boolean whatsappNotifications = true;
 
     @Column(name = "accepted_terms_at")
     private LocalDateTime acceptedTermsAt;
@@ -82,6 +96,22 @@ public class User {
 
     public String getGoogleId() { return googleId; }
     public void setGoogleId(String googleId) { this.googleId = googleId; }
+
+    @Transient
+    @JsonProperty("hasPassword")
+    public boolean isHasPassword() { return password != null && !password.isBlank(); }
+
+    public String getPreferredCountry() { return preferredCountry; }
+    public void setPreferredCountry(String preferredCountry) { this.preferredCountry = preferredCountry; }
+
+    public String getPreferredCurrency() { return preferredCurrency; }
+    public void setPreferredCurrency(String preferredCurrency) { this.preferredCurrency = preferredCurrency; }
+
+    public boolean isEmailNotifications() { return emailNotifications; }
+    public void setEmailNotifications(boolean emailNotifications) { this.emailNotifications = emailNotifications; }
+
+    public boolean isWhatsappNotifications() { return whatsappNotifications; }
+    public void setWhatsappNotifications(boolean whatsappNotifications) { this.whatsappNotifications = whatsappNotifications; }
 
     public LocalDateTime getAcceptedTermsAt() { return acceptedTermsAt; }
     public void setAcceptedTermsAt(LocalDateTime acceptedTermsAt) { this.acceptedTermsAt = acceptedTermsAt; }

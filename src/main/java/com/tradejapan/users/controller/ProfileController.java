@@ -1,7 +1,12 @@
 package com.tradejapan.users.controller;
 
+import com.tradejapan.users.dto.ChangePasswordRequest;
+import com.tradejapan.users.dto.DeactivateAccountRequest;
+import com.tradejapan.users.dto.UpdatePreferencesRequest;
+import com.tradejapan.users.dto.UpdateProfileRequest;
 import com.tradejapan.users.model.User;
 import com.tradejapan.users.service.ProfileService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -24,20 +29,28 @@ public class ProfileController {
     }
 
     @PutMapping
-    public ResponseEntity<User> updateProfile(@RequestBody User updatedUser, Authentication authentication) {
-        return ResponseEntity.ok(profileService.updateProfile(authentication.getName(), updatedUser));
+    public ResponseEntity<User> updateProfile(@Valid @RequestBody UpdateProfileRequest request,
+                                              Authentication authentication) {
+        return ResponseEntity.ok(profileService.updateProfile(authentication.getName(), request));
     }
 
     @PutMapping("/password")
-    public ResponseEntity<?> changePassword(@RequestBody Map<String, String> body, Authentication authentication) {
-        try {
-            profileService.changePassword(
-                    authentication.getName(),
-                    body.get("currentPassword"),
-                    body.get("newPassword"));
-            return ResponseEntity.ok("Password updated successfully");
-        } catch (IllegalArgumentException ex) {
-            return ResponseEntity.badRequest().body(ex.getMessage());
-        }
+    public ResponseEntity<Map<String, String>> changePassword(@Valid @RequestBody ChangePasswordRequest request,
+                                                              Authentication authentication) {
+        profileService.changePassword(authentication.getName(), request);
+        return ResponseEntity.ok(Map.of("message", "Password updated successfully"));
+    }
+
+    @PutMapping("/preferences")
+    public ResponseEntity<User> updatePreferences(@Valid @RequestBody UpdatePreferencesRequest request,
+                                                  Authentication authentication) {
+        return ResponseEntity.ok(profileService.updatePreferences(authentication.getName(), request));
+    }
+
+    @PostMapping("/deactivate")
+    public ResponseEntity<Map<String, String>> deactivateAccount(@RequestBody DeactivateAccountRequest request,
+                                                                 Authentication authentication) {
+        profileService.deactivateAccount(authentication.getName(), request);
+        return ResponseEntity.ok(Map.of("message", "Your account has been deactivated."));
     }
 }

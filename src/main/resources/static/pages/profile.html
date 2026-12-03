@@ -35,12 +35,15 @@
                             <div class="info-value" id="e">—</div>
                         </div>
                     </div>
-                    <button class="profile-edit-btn" onclick="toggleEdit()"><i class="bi bi-pencil"></i> Edit</button>
+                    <button class="profile-edit-btn" id="profile-edit-toggle" onclick="toggleEdit()"><i class="bi bi-pencil"></i> Edit</button>
                 </div>
 
                 <!-- Edit Section (hidden by default) -->
                 <div id="edit-section" class="admin-card" style="display:none;">
                     <h4 class="text-tj-navy mb-3">Edit Profile</h4>
+                    <div id="admin-profile-note" class="profile-lock-note" style="display:none;">
+                        <i class="bi bi-info-circle"></i> Admin profile details are managed by the Super Admin under <strong>Admin Panel &gt; Admins</strong>.
+                    </div>
                     <div id="msg" class="auth-message"></div>
                     <div class="profile-edit-grid">
                         <div class="tj-form-group">
@@ -65,7 +68,7 @@
                             </div>
                         </div>
                     </div>
-                    <button class="btn-tj-primary" onclick="updateProf()"><i class="bi bi-check-lg"></i> Update Profile</button>
+                    <button class="btn-tj-primary" id="save-profile-btn" onclick="updateProf()"><i class="bi bi-check-lg"></i> Update Profile</button>
                 </div>
 
                 <!-- Role indicator (hidden) -->
@@ -76,6 +79,7 @@
                     <button class="tab-item active" onclick="showProfileTab('messages',this)">Message</button>
                     <button class="tab-item" onclick="showProfileTab('wishlist',this)">Wishlist</button>
                     <button class="tab-item" onclick="showProfileTab('history',this)">Purchase History</button>
+                    <button class="tab-item" onclick="showProfileTab('settings',this)">Account Settings</button>
                 </div>
 
                 <!-- Messages Tab -->
@@ -95,6 +99,141 @@
                 <div id="tab-history" class="profile-tab-content" style="display:none;">
                     <!-- Loaded from /api/purchases/me -->
                 </div>
+
+                <!-- Account Settings Tab -->
+                <div id="tab-settings" class="profile-tab-content" style="display:none;">
+                    <div class="settings-grid">
+                        <!-- Account Overview -->
+                        <div class="admin-card">
+                            <h4 class="text-tj-navy mb-2">Account Overview</h4>
+                            <p style="color:var(--tj-text-muted);margin:0;">Your Trade Japan account status and sign-in details.</p>
+                            <div class="settings-overview">
+                                <div class="settings-stat">
+                                    <span>Sign-in Method</span>
+                                    <strong id="set-provider">—</strong>
+                                </div>
+                                <div class="settings-stat">
+                                    <span>Account Status</span>
+                                    <strong id="set-status">—</strong>
+                                </div>
+                                <div class="settings-stat">
+                                    <span>Member Since</span>
+                                    <strong id="set-joined">—</strong>
+                                </div>
+                                <div class="settings-stat">
+                                    <span>Account Role</span>
+                                    <strong id="set-role">—</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Change / Set Password -->
+                        <div class="admin-card">
+                            <h4 class="text-tj-navy mb-2" id="pw-heading">Change Password</h4>
+                            <p style="color:var(--tj-text-muted);margin-bottom:16px;" id="pw-subtitle">
+                                Use at least 8 characters to keep your account secure.
+                            </p>
+                            <div id="pw-msg" class="auth-message"></div>
+                            <div class="profile-edit-grid">
+                                <div class="tj-form-group" id="pw-current-wrap">
+                                    <label>Current Password</label>
+                                    <div class="tj-input-icon">
+                                        <i class="bi bi-lock input-icon-left"></i>
+                                        <input type="password" id="pw-current" placeholder="Enter current password">
+                                        <button type="button" class="input-icon-right" onclick="togglePassword('pw-current')"><i class="bi bi-eye"></i></button>
+                                    </div>
+                                </div>
+                                <div class="tj-form-group">
+                                    <label>New Password</label>
+                                    <div class="tj-input-icon">
+                                        <i class="bi bi-shield-lock input-icon-left"></i>
+                                        <input type="password" id="pw-new" placeholder="Minimum 8 characters">
+                                        <button type="button" class="input-icon-right" onclick="togglePassword('pw-new')"><i class="bi bi-eye"></i></button>
+                                    </div>
+                                </div>
+                                <div class="tj-form-group">
+                                    <label>Confirm New Password</label>
+                                    <div class="tj-input-icon">
+                                        <i class="bi bi-shield-check input-icon-left"></i>
+                                        <input type="password" id="pw-confirm" placeholder="Re-enter new password">
+                                        <button type="button" class="input-icon-right" onclick="togglePassword('pw-confirm')"><i class="bi bi-eye"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn-tj-primary" onclick="changeAccountPassword()">
+                                <i class="bi bi-key"></i> Update Password
+                            </button>
+                        </div>
+
+                        <!-- Shipping & Notification Preferences -->
+                        <div class="admin-card">
+                            <h4 class="text-tj-navy mb-2">Shipping &amp; Notification Preferences</h4>
+                            <p style="color:var(--tj-text-muted);margin-bottom:16px;">
+                                Save your default destination country (auto-filled on inquiries), display currency, and alert settings.
+                            </p>
+                            <div id="pref-msg" class="auth-message"></div>
+                            <div class="profile-edit-grid">
+                                <div class="tj-form-group">
+                                    <label>Default Destination Country</label>
+                                    <select id="pref-country" class="tj-select"></select>
+                                </div>
+                                <div class="tj-form-group">
+                                    <label>Preferred Currency</label>
+                                    <select id="pref-currency" class="tj-select">
+                                        <option value="USD">USD — US Dollar ($)</option>
+                                        <option value="JPY">JPY — Japanese Yen (&yen;)</option>
+                                        <option value="EUR">EUR — Euro (&euro;)</option>
+                                        <option value="GBP">GBP — British Pound (&pound;)</option>
+                                        <option value="AUD">AUD — Australian Dollar (A$)</option>
+                                        <option value="CAD">CAD — Canadian Dollar (C$)</option>
+                                        <option value="LKR">LKR — Sri Lankan Rupee (Rs)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="settings-checks">
+                                <label class="settings-check">
+                                    <input type="checkbox" id="pref-email-notif">
+                                    <span>Receive email notifications for inquiry replies, invoices, and order updates</span>
+                                </label>
+                                <label class="settings-check">
+                                    <input type="checkbox" id="pref-wa-notif">
+                                    <span>Receive WhatsApp updates from our export team</span>
+                                </label>
+                            </div>
+                            <button class="btn-tj-primary" onclick="savePreferences()">
+                                <i class="bi bi-sliders"></i> Save Preferences
+                            </button>
+                        </div>
+
+                        <!-- Deactivate Account -->
+                        <div class="admin-card settings-danger-card" id="deactivate-card">
+                            <h4 style="color:var(--tj-danger,#c62828);" class="mb-2">Deactivate Account</h4>
+                            <p style="color:var(--tj-text-muted);margin-bottom:16px;">
+                                Deactivating your account disables sign-in access. Existing order records are kept for legal and accounting compliance. To reactivate later, contact our support team.
+                            </p>
+                            <div id="deact-msg" class="auth-message"></div>
+                            <div class="profile-edit-grid" id="deact-password-wrap">
+                                <div class="tj-form-group">
+                                    <label>Confirm Password</label>
+                                    <div class="tj-input-icon">
+                                        <i class="bi bi-lock input-icon-left"></i>
+                                        <input type="password" id="deact-password" placeholder="Enter your password to confirm">
+                                        <button type="button" class="input-icon-right" onclick="togglePassword('deact-password')"><i class="bi bi-eye"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="settings-checks">
+                                <label class="settings-check">
+                                    <input type="checkbox" id="deact-confirm">
+                                    <span>I understand my session will end and I will not be able to sign in until reactivated.</span>
+                                </label>
+                            </div>
+                            <button class="btn-tj-danger" onclick="deactivateMyAccount()">
+                                <i class="bi bi-person-x"></i> Deactivate My Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </main>
         <div id="footer"></div>
@@ -104,35 +243,175 @@
     <script src="/js/app.js"></script>
     <script src="/js/orders.js"></script>
     <script>
+        let currentProfile = null;
+
+        function setStatusMessage(id, text, isSuccess) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.className = isSuccess ? 'auth-message success' : 'auth-message';
+            el.innerText = text || '';
+        }
+
+        function formatRole(role) {
+            if (role === 'ROLE_SUPER_ADMIN') return 'Super Admin';
+            if (role === 'ROLE_ADMIN') return 'Admin';
+            return 'Customer';
+        }
+
         async function loadProf() {
             const res = await apiFetch('/profile');
-            if (res.ok) {
-                document.getElementById('e').innerText = res.data.email;
-                document.getElementById('r').innerText = res.data.role;
-                document.getElementById('fn').value = res.data.firstName || '';
-                document.getElementById('ln').value = res.data.lastName || '';
-                document.getElementById('wa').value = res.data.whatsappNo || '';
-                document.getElementById('p-name').innerText =
-                    (res.data.firstName || '') + ' ' + (res.data.lastName || '') || '—';
-                document.getElementById('p-phone').innerText = res.data.whatsappNo || '—';
-            } else {
+            if (!res.ok || !res.data) {
                 window.location.href = '/pages/login.html';
+                return;
             }
+            const u = res.data;
+            currentProfile = u;
+            window._tjProfileCountry = u.preferredCountry || '';
+
+            document.getElementById('e').innerText = u.email || '—';
+            document.getElementById('r').innerText = u.role || '';
+            document.getElementById('fn').value = u.firstName || '';
+            document.getElementById('ln').value = u.lastName || '';
+            document.getElementById('wa').value = u.whatsappNo || '';
+            document.getElementById('p-name').innerText =
+                ((u.firstName || '') + ' ' + (u.lastName || '')).trim() || '—';
+            document.getElementById('p-phone').innerText = u.whatsappNo || '—';
+
+            const isManagedAdmin = u.role === 'ROLE_ADMIN';
+            document.getElementById('admin-profile-note').style.display = isManagedAdmin ? 'block' : 'none';
+            ['fn', 'ln', 'wa', 'save-profile-btn'].forEach(id => {
+                document.getElementById(id).disabled = isManagedAdmin;
+            });
+
+            // Account Settings overview
+            document.getElementById('set-provider').innerText =
+                u.authProvider === 'GOOGLE' ? 'Google Sign-In' : 'Email & Password';
+            document.getElementById('set-status').innerText =
+                u.status === 'ACTIVE' ? 'Active' : (u.status || '—');
+            document.getElementById('set-joined').innerText = u.createdAt ? tjDate(u.createdAt) : '—';
+            document.getElementById('set-role').innerText = formatRole(u.role);
+
+            // Password section: Google-only users without a local password can set one without currentPassword
+            const hasPassword = u.hasPassword !== false;
+            document.getElementById('pw-current-wrap').style.display = hasPassword ? 'block' : 'none';
+            document.getElementById('pw-heading').innerText = hasPassword ? 'Change Password' : 'Set a Local Password';
+            document.getElementById('pw-subtitle').innerText = hasPassword
+                ? 'Use at least 8 characters to keep your account secure.'
+                : 'Your account uses Google Sign-In. Set a password below if you also want to sign in with email and password.';
+
+            // Preferences
+            const countrySel = document.getElementById('pref-country');
+            countrySel.innerHTML = countryOptionsHtml(u.preferredCountry || '');
+            document.getElementById('pref-currency').value = u.preferredCurrency || 'USD';
+            document.getElementById('pref-email-notif').checked = u.emailNotifications !== false;
+            document.getElementById('pref-wa-notif').checked = u.whatsappNotifications !== false;
+
+            // Deactivate card: only customers can self-deactivate
+            const isCust = u.role === 'ROLE_CUSTOMER';
+            document.getElementById('deactivate-card').style.display = isCust ? 'block' : 'none';
+            document.getElementById('deact-password-wrap').style.display = hasPassword ? 'block' : 'none';
         }
 
         async function updateProf() {
-            const req = { firstName: document.getElementById('fn').value, lastName: document.getElementById('ln').value, whatsappNo: document.getElementById('wa').value };
+            const req = {
+                firstName: document.getElementById('fn').value.trim(),
+                lastName: document.getElementById('ln').value.trim(),
+                whatsappNo: document.getElementById('wa').value.trim()
+            };
+            if (!req.firstName || !req.lastName || !req.whatsappNo) {
+                setStatusMessage('msg', 'First name, last name, and WhatsApp number are required.', false);
+                return;
+            }
             const res = await apiFetch('/profile', { method: 'PUT', body: JSON.stringify(req) });
-            const msg = document.getElementById('msg');
             if (res.ok) {
-                msg.className = 'auth-message success';
-                msg.innerText = 'Profile updated successfully!';
+                setStatusMessage('msg', 'Profile updated successfully!', true);
                 loadProf();
             } else {
-                msg.className = 'auth-message';
-                msg.innerText = (res.data && res.data.message)
-                    || (typeof res.data === 'string' && res.data.trim() ? res.data : 'Update failed.');
+                setStatusMessage('msg', tjErr(res, 'Update failed.'), false);
             }
+        }
+
+        async function changeAccountPassword() {
+            const hasPassword = !currentProfile || currentProfile.hasPassword !== false;
+            const currentPassword = document.getElementById('pw-current').value;
+            const newPassword = document.getElementById('pw-new').value;
+            const confirmPassword = document.getElementById('pw-confirm').value;
+
+            if (hasPassword && !currentPassword) {
+                setStatusMessage('pw-msg', 'Please enter your current password.', false);
+                return;
+            }
+            if (!newPassword || newPassword.length < 8) {
+                setStatusMessage('pw-msg', 'New password must be at least 8 characters.', false);
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                setStatusMessage('pw-msg', 'New passwords do not match.', false);
+                return;
+            }
+
+            const res = await apiFetch('/profile/password', {
+                method: 'PUT',
+                body: JSON.stringify({ currentPassword, newPassword, confirmPassword })
+            });
+            if (res.ok) {
+                document.getElementById('pw-current').value = '';
+                document.getElementById('pw-new').value = '';
+                document.getElementById('pw-confirm').value = '';
+                setStatusMessage('pw-msg', (res.data && res.data.message) || 'Password updated successfully.', true);
+                loadProf();
+            } else {
+                setStatusMessage('pw-msg', tjErr(res, 'Could not update password.'), false);
+            }
+        }
+
+        async function savePreferences() {
+            const payload = {
+                preferredCountry: document.getElementById('pref-country').value,
+                preferredCurrency: document.getElementById('pref-currency').value,
+                emailNotifications: document.getElementById('pref-email-notif').checked,
+                whatsappNotifications: document.getElementById('pref-wa-notif').checked
+            };
+            const res = await apiFetch('/profile/preferences', {
+                method: 'PUT',
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                setStatusMessage('pref-msg', 'Preferences saved successfully!', true);
+                window._tjProfileCountry = payload.preferredCountry || '';
+            } else {
+                setStatusMessage('pref-msg', tjErr(res, 'Could not save preferences.'), false);
+            }
+        }
+
+        function deactivateMyAccount() {
+            const hasPassword = !currentProfile || currentProfile.hasPassword !== false;
+            const currentPassword = document.getElementById('deact-password').value;
+            const confirm = document.getElementById('deact-confirm').checked;
+
+            if (hasPassword && !currentPassword) {
+                setStatusMessage('deact-msg', 'Please enter your current password to confirm.', false);
+                return;
+            }
+            if (!confirm) {
+                setStatusMessage('deact-msg', 'Please tick the confirmation box first.', false);
+                return;
+            }
+
+            showConfirm('Are you sure you want to deactivate your account? You will be logged out immediately.', async () => {
+                const res = await apiFetch('/profile/deactivate', {
+                    method: 'POST',
+                    body: JSON.stringify({ currentPassword, confirm: true })
+                });
+                if (res.ok) {
+                    localStorage.removeItem('jwt_token');
+                    localStorage.removeItem('user_role');
+                    localStorage.removeItem('user_name');
+                    window.location.href = '/';
+                } else {
+                    setStatusMessage('deact-msg', tjErr(res, 'Could not deactivate account.'), false);
+                }
+            });
         }
 
         function toggleEdit() {
@@ -154,7 +433,7 @@
                 loadMyWishlist();
                 loadMyPurchases();
             }
-            // /pages/profile.html?tab=wishlist opens that tab straight away (used by the header icon)
+            // /pages/profile.html?tab=wishlist (or ?tab=settings) opens that tab straight away
             const wanted = new URLSearchParams(window.location.search).get('tab');
             if (wanted) {
                 const btn = [...document.querySelectorAll('.profile-tabs .tab-item')]
